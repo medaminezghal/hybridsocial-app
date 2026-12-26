@@ -130,6 +130,16 @@ void main() {
     await t.pump(const Duration(seconds: 5));
   });
 
+  testWidgets('a post marked sensitive is not shown as removed, and can be appealed', (t) async {
+    app.answers['GET takedowns'] = (200, {'data': [removed('t1', 'active', type: 'post_sensitive')]});
+    await open(t, const TakedownsPage());
+    expect(find.text('Post'), findsOneWidget);
+    expect(find.text('Marked as sensitive'), findsOneWidget);
+    expect(find.textContaining('Permanent deletion'), findsNothing);
+    await tap(t, find.text('Appeal this'));
+    expect(find.text('Appeal this sensitive mark'), findsOneWidget);
+  });
+
   testWidgets('a request for verification is sent by its kind, then followed', (t) async {
     app.answers['GET verification/status'] = (200, {'status': 'rejected', 'type': 'manual'});
     await open(t, const VerificationPage());
@@ -174,10 +184,11 @@ void main() {
           'created_at': '2026-01-01T00:00:00Z',
           'actor': {'id': 'mod', 'handle': 'mod'},
           // The server points at the post that is gone.
-          if (type == 'moderation_takedown') ...{'target_type': 'post', 'target_id': 'p1'},
+          if (type.startsWith('moderation_')) ...{'target_type': 'post', 'target_id': 'p1'},
         });
     for (final (type, text, page) in [
       ('moderation_takedown', 'A moderator removed something of yours', TakedownsPage),
+      ('moderation_sensitive', 'A moderator marked your post as sensitive', TakedownsPage),
       ('verification_approved', 'Your account is verified', VerificationPage),
       ('verification_rejected', 'Your verification request was declined', VerificationPage),
     ]) {
