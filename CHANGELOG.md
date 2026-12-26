@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- When a moderator marks your post as sensitive, the notification says so and opens the reason, with a way to appeal.
+
 ## 0.1.0-beta.19 — 2026-12-26
 
 - The server's rules: a page in the settings shows them, in the app's language where the server has a translation.

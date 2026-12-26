@@ -628,6 +628,9 @@ class Takedown {
         answer: _s(appeal['response']),
       );
 
+  /// A post marked sensitive: still up, and never deleted for it.
+  bool get marked => targetType == 'post_sensitive';
+
   /// Whole days left before it is deleted for good.
   int? daysLeft(DateTime now) => purgeAfter?.difference(now).inDays.clamp(0, 1 << 31);
 }

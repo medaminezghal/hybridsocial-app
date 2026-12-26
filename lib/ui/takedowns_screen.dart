@@ -9,13 +9,14 @@ import '../state/app_state.dart';
 import 'forms.dart';
 import 'widgets.dart';
 
-/// What moderators removed from the account, why, and a way to appeal
+/// What moderators removed from the account or marked sensitive, why, and a way to appeal
 /// (frontend/src/routes/(app)/settings/moderation/+page.svelte).
 class TakedownsPage extends StatelessWidget {
   const TakedownsPage({super.key});
 
   static const _targets = {'group', 'page', 'post', 'media', 'account_badge'};
-  static String target(S s, Takedown t) => s('mod_appeal.target_${_targets.contains(t.targetType) ? t.targetType : 'content'}');
+  static String target(S s, Takedown t) =>
+      s('mod_appeal.target_${t.marked ? 'post' : _targets.contains(t.targetType) ? t.targetType : 'content'}');
 
   @override
   Widget build(BuildContext context) {
@@ -57,13 +58,13 @@ class _TakedownCard extends StatelessWidget {
     final quiet = TextStyle(fontSize: 13, color: cs.onSurfaceVariant, height: 1.5);
     final (tone, note) = switch (t.status) {
       'appealed' => (cs.primary, 'mod_appeal.note_appealed'),
-      'restored' => (ex.success, 'mod_appeal.note_restored'),
+      'restored' => (ex.success, t.marked ? 'mod_appeal.note_unmarked' : 'mod_appeal.note_restored'),
       'purged' => (cs.error, 'mod_appeal.note_purged'),
       _ => (ex.warning, null),
     };
-    final status = s.t('mod_appeal.status_${t.status}');
     final active = t.status == 'active';
-    final days = active ? t.daysLeft(DateTime.now()) : null;
+    final status = s.t('mod_appeal.status_${active && t.marked ? 'sensitive' : t.status}');
+    final days = active && !t.marked ? t.daysLeft(DateTime.now()) : null;
     return FormSection(children: [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -77,7 +78,7 @@ class _TakedownCard extends StatelessWidget {
             ),
           ]),
           Text(t.reason == null ? s('mod_appeal.no_reason') : '${s('mod_appeal.reason_label')} ${isolated(t.reason!)}', style: const TextStyle(height: 1.5)),
-          if (t.createdAt != null) Text(s.f('mod_appeal.removed_at', {'date': dates.formatMediumDate(t.createdAt!)}), style: quiet),
+          if (t.createdAt != null) Text(s.f(t.marked ? 'mod_appeal.marked_at' : 'mod_appeal.removed_at', {'date': dates.formatMediumDate(t.createdAt!)}), style: quiet),
           if (days != null)
             Text(
               days == 0
@@ -151,10 +152,12 @@ class _AppealDialogState extends State<_AppealDialog> {
     final s = S.of(context);
     final ready = _text.text.trim().length >= _least;
     return AlertDialog(
-      title: Text(s('mod_appeal.modal_title')),
+      title: Text(s(widget.t.marked ? 'mod_appeal.modal_title_sensitive' : 'mod_appeal.modal_title')),
       scrollable: true,
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: 12, children: [
-        Text(s.f('mod_appeal.modal_lead', {'target': TakedownsPage.target(s, widget.t).toLowerCase()})),
+        Text(widget.t.marked
+            ? s('mod_appeal.modal_lead_sensitive')
+            : s.f('mod_appeal.modal_lead', {'target': TakedownsPage.target(s, widget.t).toLowerCase()})),
         TextField(
           controller: _text,
           textDirection: textDirectionOf(_text.text),
