@@ -189,6 +189,8 @@ void main() {
     for (final (type, text, page) in [
       ('moderation_takedown', 'A moderator removed something of yours', TakedownsPage),
       ('moderation_sensitive', 'A moderator marked your post as sensitive', TakedownsPage),
+      ('appeal_approved', 'Your appeal was approved', TakedownsPage),
+      ('appeal_rejected', 'Your appeal was declined', TakedownsPage),
       ('verification_approved', 'Your account is verified', VerificationPage),
       ('verification_rejected', 'Your verification request was declined', VerificationPage),
     ]) {

@@ -106,6 +106,8 @@ class _NotificationRowState extends State<NotificationRow> {
         'page_invite' => (Symbols.flag, cs.onSurfaceVariant),
         'moderation_takedown' => (Symbols.gavel, cs.error),
         'moderation_sensitive' => (Symbols.gavel, ex.warning),
+        'appeal_approved' => (Symbols.gavel, ex.success),
+        'appeal_rejected' => (Symbols.gavel, cs.error),
         'verification_approved' => (Symbols.verified, ex.success),
         'verification_rejected' => (Symbols.cancel, cs.error),
         _ => (Symbols.notifications, cs.onSurfaceVariant),
@@ -247,7 +249,7 @@ void openNotificationTarget(BuildContext context, {String? type, String? targetT
   final Widget? page = switch (type) {
     'follow_request' => const FollowRequestsPage(),
     'page_invite' => const PagesScreen(),
-    'moderation_takedown' || 'moderation_sensitive' => const TakedownsPage(),
+    'moderation_takedown' || 'moderation_sensitive' || 'appeal_approved' || 'appeal_rejected' => const TakedownsPage(),
     'verification_approved' || 'verification_rejected' => const VerificationPage(),
     _ when target != null && targetType == 'group' => GroupScreen(id: target),
     _ when target != null && targetType == 'conversation' => ChatScreen(id: target),
