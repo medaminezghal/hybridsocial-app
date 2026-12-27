@@ -60,8 +60,9 @@ static void tray_activate(gpointer user_data) {
 
 static void tray_quit(gpointer user_data) {
   quitting = TRUE;
-  g_application_quit(
-      G_APPLICATION(gtk_window_get_application(GTK_WINDOW(user_data))));
+  // As closing it does, so that Flutter shuts down; the app ends with its last
+  // window.
+  gtk_widget_destroy(GTK_WIDGET(user_data));
 }
 
 static gboolean window_delete_cb(GtkWidget* widget, GdkEvent* event,
